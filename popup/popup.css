@@ -1,0 +1,67 @@
+.panel {
+  width: 340px;
+  min-height: 200px;
+  max-height: 480px;
+  padding: 20px;
+  font-family: system-ui, sans-serif;
+}
+h1 {
+  font-size: 18px;
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+.stat {
+  font-size: 32px;
+  font-weight: 700;
+  color: #1a73e8;
+}
+.label {
+  font-size: 12px;
+  color: #5f6368;
+  margin: 0 0 16px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+button {
+  flex: 1;
+  padding: 8px 12px;
+  font-size: 13px;
+  border: 1px solid #dadce0;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+button:hover {
+  background: #f8f9fa;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.hint {
+  font-size: 11px;
+  color: #80868b;
+  margin: 0 0 12px;
+}
+a, button.link {
+  font-size: 12px;
+  color: #1a73e8;
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+button.link:hover { text-decoration: underline; }
+
+.recommendations { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e8eaed; }
+.recommendations h2 { font-size: 14px; margin: 0 0 8px; font-weight: 600; }
+.recommendations button { flex: none; }
+.rec-list { max-height: 200px; overflow-y: auto; margin-top: 8px; }
+.rec-item { padding: 8px 0; border-bottom: 1px solid #f1f3f4; font-size: 12px; }
+.rec-item:last-child { border-bottom: none; }
+.rec-item a { display: block; color: #1a73e8; word-break: break-all; }
+.rec-item .meta { color: #5f6368; font-size: 11px; margin-top: 2px; }

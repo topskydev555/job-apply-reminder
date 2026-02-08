@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Job Tracker Options</title>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 24px; max-width: 560px; }
+    h1 { font-size: 18px; margin-bottom: 16px; }
+    h2 { font-size: 14px; margin: 20px 0 8px; }
+    label { display: block; font-size: 13px; margin-bottom: 6px; }
+    input, textarea { width: 100%; padding: 8px 12px; margin-bottom: 16px; box-sizing: border-box; }
+    textarea { min-height: 120px; resize: vertical; font-family: inherit; }
+    button { padding: 8px 16px; background: #1a73e8; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #1557b0; }
+    .saved { color: #2e7d32; font-size: 13px; margin-top: 8px; }
+    section { margin-bottom: 24px; }
+    code { font-size: 12px; background: #f1f3f4; padding: 2px 6px; }
+    .hint { font-size: 12px; color: #5f6368; margin-top: -8px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Job Application Tracker – Options</h1>
+  <section>
+    <label for="sheetUrl">My Sheet URL (import/export your applied jobs)</label>
+    <input type="url" id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec">
+  </section>
+  <section>
+    <label for="otherSheets">Other Sheet URLs (compare against, one per line)</label>
+    <p class="hint">Recruiter lists, shared job boards, etc. Used to recommend jobs you haven't applied to.</p>
+    <textarea id="otherSheets" placeholder="https://script.google.com/macros/s/.../exec&#10;https://script.google.com/macros/s/.../exec"></textarea>
+  </section>
+  <button id="save">Save</button>
+  <div class="saved" id="saved" style="display:none">Saved.</div>
+  <section>
+    <h2>Setup</h2>
+    <ol style="font-size:13px;line-height:1.8">
+      <li>Create a Google Sheet with columns: <code>jobUrl</code>, <code>company</code>, <code>jobTitle</code>, <code>location</code>, <code>platform</code>, <code>appliedAt</code></li>
+      <li>Extensions → Apps Script, paste the script from <code>google-apps-script/Code.gs</code></li>
+      <li>Deploy as Web app (Anyone), copy the URL.</li>
+      <li>My Sheet: your applied jobs. Other Sheets: external lists to compare.</li>
+    </ol>
+  </section>
+  <script src="options.js"></script>
+</body>
+</html>
