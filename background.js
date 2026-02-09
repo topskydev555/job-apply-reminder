@@ -1,26 +1,12 @@
-importScripts('utils/jobHash.js', 'utils/storage.js', 'utils/sheet.js');
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwHkUtiQJ-SqpfmJ6zXNWGtnBwrTghuLs0-7m_BUKwQ3GrjjOZeo96m_rE4AKNVzilp/exec';
 
-chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg.type === 'CHECK_JOB') {
-    hasJob(msg.job).then(isDuplicate => sendResponse({ isDuplicate })).catch(() => sendResponse({ isDuplicate: false }));
-    return true;
-  }
-  if (msg.type === 'ADD_JOB') {
-    addJob(msg.job).then(ok => sendResponse({ ok })).catch(() => sendResponse({ ok: false }));
-    return true;
-  }
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.storage.sync.get(['myApiUrl'], (result) => {
+    if (!result.myApiUrl) {
+      chrome.storage.sync.set({
+        myApiUrl: DEFAULT_API_URL,
+        contractOnly: false
+      });
+    }
+  });
 });
-
-chrome.runtime.onStartup.addListener(() => syncFromSheet());
-chrome.runtime.onInstalled.addListener(() => syncFromSheet());
-
-async function syncFromSheet() {
-  try {
-    const url = await getSheetUrl();
-    if (!url) return;
-    const rows = await fetchFromSheet();
-    if (rows.length) await importJobs(rows);
-  } catch (_) {}
-}
-
-chrome.runtime.onSuspend.addListener(() => {});

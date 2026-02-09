@@ -37,6 +37,11 @@ function parseAppliedAt(val) {
   return Date.now();
 }
 
+function parseJobType(val) {
+  if (!val) return '';
+  return String(val).toLowerCase() === 'contract' ? 'contract' : '';
+}
+
 async function importJobs(jobList) {
   const jobs = {};
   for (const job of jobList) {
@@ -45,6 +50,7 @@ async function importJobs(jobList) {
       jobs[id] = {
         ...job,
         id,
+        jobType: parseJobType(job.jobType),
         appliedAt: parseAppliedAt(job.appliedAt)
       };
     }

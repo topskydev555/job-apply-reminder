@@ -32,14 +32,18 @@ async function fetchFromSheet(sheetUrl) {
 async function pushToSheet(jobs) {
   const url = await getSheetUrl();
   if (!url) throw new Error('Sheet URL not configured');
-  const payload = jobs.map(j => ({
-    jobUrl: j.jobUrl || '',
-    company: j.company || '',
-    jobTitle: j.jobTitle || '',
-    location: j.location || '',
-    platform: j.platform || '',
-    appliedAt: j.appliedAt || Date.now()
-  }));
+  const payload = jobs.map(j => {
+    const jt = (j.jobType || '').toString().toLowerCase();
+    return {
+      jobUrl: j.jobUrl || '',
+      company: j.company || '',
+      jobTitle: j.jobTitle || '',
+      location: j.location || '',
+      platform: j.platform || '',
+      jobType: jt === 'contract' ? 'contract' : '',
+      appliedAt: j.appliedAt || Date.now()
+    };
+  });
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -54,11 +58,12 @@ function normalizeJobFromSheet(row) {
     company: row.company || '',
     jobTitle: row.jobTitle || '',
     location: row.location || '',
-    platform: row.platform || ''
+    platform: row.platform || '',
+    jobType: (row.jobType || '').toLowerCase() === 'contract' ? 'contract' : ''
   };
 }
 
-async function getRecommendations() {
+async function getRecommendations(contractOnly = false) {
   const otherUrls = await getOtherSheetUrls();
   if (otherUrls.length === 0) return [];
 
@@ -83,7 +88,10 @@ async function getRecommendations() {
   const recommended = [];
   for (const job of unique) {
     const applied = await hasJob(job);
-    if (!applied) recommended.push(job);
+    if (!applied) {
+      if (contractOnly && job.jobType !== 'contract') continue;
+      recommended.push(job);
+    }
   }
   return recommended;
 }

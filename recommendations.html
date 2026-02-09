@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Recommendations</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 40px;
+    }
+    .page { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 22px; margin-bottom: 24px; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .item {
+      display: block;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 8px;
+      color: #3b82f6;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .item:hover { background: rgba(255,255,255,0.1); }
+    .empty { color: #94a3b8; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Job Recommendations</h1>
+    <div id="list" class="list"></div>
+  </div>
+  <script src="recommendations.js"></script>
+</body>
+</html>

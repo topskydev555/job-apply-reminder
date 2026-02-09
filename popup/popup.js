@@ -1,87 +1,111 @@
-const countEl = document.getElementById('count');
-const syncFromBtn = document.getElementById('syncFrom');
-const syncToBtn = document.getElementById('syncTo');
-const hintEl = document.getElementById('hint');
-const optionsLink = document.getElementById('options');
-const refreshRecBtn = document.getElementById('refreshRec');
-const recListEl = document.getElementById('recList');
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwHkUtiQJ-SqpfmJ6zXNWGtnBwrTghuLs0-7m_BUKwQ3GrjjOZeo96m_rE4AKNVzilp/exec';
 
-optionsLink.addEventListener('click', () => chrome.runtime.openOptionsPage());
-
-async function refreshCount() {
-  const jobs = await exportJobs();
-  countEl.textContent = jobs.length;
-}
-
-async function doImport() {
+document.getElementById('importBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('importBtn');
+  btn.disabled = true;
   try {
-    syncFromBtn.disabled = true;
-    hintEl.textContent = 'Importing...';
-    const rows = await fetchFromSheet();
-    const n = await importJobs(rows);
-    hintEl.textContent = `Imported ${n} jobs`;
-    await refreshCount();
+    const { myApiUrl } = await chrome.storage.sync.get(['myApiUrl']);
+    const url = myApiUrl || DEFAULT_API_URL;
+    const res = await fetch(url + '?action=read');
+    if (!res.ok) throw new Error('Import failed');
+    const data = await res.json();
+    const jobs = Array.isArray(data) ? data : (data.jobs || data.data || []);
+    await chrome.storage.local.set({ appliedJobs: jobs });
+    showStatus('Imported ' + jobs.length + ' jobs', 'success');
   } catch (e) {
-    hintEl.textContent = e.message || 'Import failed';
+    showStatus('Import failed: ' + (e.message || 'Unknown error'), 'error');
   } finally {
-    syncFromBtn.disabled = false;
+    btn.disabled = false;
   }
-}
-
-async function doExport() {
-  try {
-    syncToBtn.disabled = true;
-    hintEl.textContent = 'Exporting...';
-    const jobs = await exportJobs();
-    await pushToSheet(jobs);
-    hintEl.textContent = `Exported ${jobs.length} jobs`;
-  } catch (e) {
-    hintEl.textContent = e.message || 'Export failed';
-  } finally {
-    syncToBtn.disabled = false;
-  }
-}
-
-async function loadRecommendations() {
-  recListEl.innerHTML = '';
-  try {
-    refreshRecBtn.disabled = true;
-    const jobs = await getRecommendations();
-    if (jobs.length === 0) {
-      recListEl.innerHTML = '<p class="rec-item">No recommendations. Add Other Sheet URLs in Options.</p>';
-    } else {
-      jobs.forEach(j => {
-        const item = document.createElement('div');
-        item.className = 'rec-item';
-        const label = [j.jobTitle, j.company].filter(Boolean).join(' at ') || 'Job';
-        const meta = [j.company, j.location].filter(Boolean).join(' · ');
-        const link = j.jobUrl
-          ? `<a href="${j.jobUrl}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`
-          : `<span>${escapeHtml(label)}</span>`;
-        item.innerHTML = `${link}${meta ? `<div class="meta">${escapeHtml(meta)}</div>` : ''}`;
-        recListEl.appendChild(item);
-      });
-    }
-  } catch (e) {
-    recListEl.innerHTML = `<p class="rec-item">${escapeHtml(e.message || 'Failed')}</p>`;
-  } finally {
-    refreshRecBtn.disabled = false;
-  }
-}
-
-function escapeHtml(s) {
-  const div = document.createElement('div');
-  div.textContent = s;
-  return div.innerHTML;
-}
-
-getSheetUrl().then(url => {
-  hintEl.textContent = url ? 'Click Export before closing to backup to Sheet' : 'Configure Sheet URL in Options';
 });
 
-syncFromBtn.addEventListener('click', doImport);
-syncToBtn.addEventListener('click', doExport);
-refreshRecBtn.addEventListener('click', loadRecommendations);
+document.getElementById('exportBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('exportBtn');
+  btn.disabled = true;
+  try {
+    const { appliedJobs } = await chrome.storage.local.get(['appliedJobs']);
+    const jobs = appliedJobs || [];
+    const { myApiUrl } = await chrome.storage.sync.get(['myApiUrl']);
+    const url = myApiUrl || DEFAULT_API_URL;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'write', jobs })
+    });
+    if (!res.ok) throw new Error('Export failed');
+    showStatus('Exported ' + jobs.length + ' jobs', 'success');
+  } catch (e) {
+    showStatus('Export failed: ' + (e.message || 'Unknown error'), 'error');
+  } finally {
+    btn.disabled = false;
+  }
+});
 
-refreshCount();
-loadRecommendations();
+document.getElementById('contractOnly').addEventListener('change', async (e) => {
+  await chrome.storage.sync.set({ contractOnly: e.target.checked });
+});
+
+document.getElementById('recommendBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('recommendBtn');
+  btn.disabled = true;
+  try {
+    const { othersUrl } = await chrome.storage.sync.get(['othersUrl']);
+    if (!othersUrl) {
+      showStatus('Set Recommendations URL in Settings', 'error');
+      return;
+    }
+    const res = await fetch(othersUrl + (othersUrl.includes('?') ? '&' : '?') + 'action=read');
+    if (!res.ok) throw new Error('Failed to fetch');
+    const data = await res.json();
+    const allJobs = Array.isArray(data) ? data : (data.jobs || data.data || []);
+    const { appliedJobs } = await chrome.storage.local.get(['appliedJobs']);
+    const normalize = (u) => {
+      try {
+        const x = new URL(u);
+        x.hash = '';
+        return x.href.replace(/\/$/, '').toLowerCase();
+      } catch { return (u || '').toLowerCase(); }
+    };
+    const applied = (appliedJobs || []).map(j => normalize((j && j.url) || j));
+    const { contractOnly } = await chrome.storage.sync.get(['contractOnly']);
+    let filtered = allJobs.filter(j => {
+      const url = normalize((j && j.url) || j);
+      return url && !applied.includes(url);
+    });
+    if (contractOnly) {
+      filtered = filtered.filter(j => (j && j.jobType) === 'contract');
+    }
+    await chrome.storage.local.set({ recommendationsCache: filtered });
+    chrome.tabs.create({ url: chrome.runtime.getURL('recommendations.html') });
+    showStatus(filtered.length + ' recommendations', 'success');
+  } catch (e) {
+    showStatus('Recommendations failed: ' + (e.message || 'Unknown error'), 'error');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('settingsLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  chrome.runtime.openOptionsPage();
+});
+
+async function init() {
+  const { contractOnly } = await chrome.storage.sync.get(['contractOnly']);
+  document.getElementById('contractOnly').checked = !!contractOnly;
+}
+
+function showStatus(msg, type) {
+  let el = document.querySelector('.status');
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'status';
+    document.querySelector('.actions').appendChild(el);
+  }
+  el.textContent = msg;
+  el.className = 'status ' + type;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+
+init();

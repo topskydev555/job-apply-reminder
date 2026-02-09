@@ -1,23 +1,33 @@
 {
   "manifest_version": 3,
-  "name": "Job Application Tracker",
+  "name": "Job Apply Tracker",
   "version": "1.0.0",
-  "description": "Tracks job applications and detects duplicates across listing sites",
+  "description": "Track job applications and sync with Google Sheets",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "permissions": [
     "storage",
-    "unlimitedStorage",
-    "activeTab",
-    "scripting"
+    "tabs",
+    "scripting",
+    "activeTab"
   ],
   "host_permissions": [
+    "https://script.google.com/*",
     "https://*.google.com/*",
-    "https://*.linkedin.com/*",
-    "https://*.indeed.com/*",
-    "https://*.glassdoor.com/*",
-    "https://*.greenhouse.io/*",
-    "https://*.lever.co/*",
     "<all_urls>"
   ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "options/options.html",
   "background": {
     "service_worker": "background.js"
   },
@@ -25,11 +35,8 @@
     {
       "matches": ["<all_urls>"],
       "js": ["content.js"],
+      "css": ["content.css"],
       "run_at": "document_idle"
     }
-  ],
-  "action": {
-    "default_popup": "popup/popup.html"
-  },
-  "options_page": "options/options.html"
+  ]
 }

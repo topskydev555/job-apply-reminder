@@ -1,30 +1,41 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Job Application Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Apply Tracker</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="panel">
-    <h1>Job Tracker</h1>
-    <div class="stat" id="count">—</div>
-    <p class="label">applied jobs</p>
+  <div class="container">
+    <header class="header">
+      <h1>Job Tracker</h1>
+    </header>
+
     <div class="actions">
-      <button id="syncFrom">Import from Sheet</button>
-      <button id="syncTo">Export to Sheet</button>
+      <button id="importBtn" class="btn btn-primary">
+        <span class="btn-icon">↓</span>
+        Import from Google Sheet
+      </button>
+      <button id="exportBtn" class="btn btn-secondary">
+        <span class="btn-icon">↑</span>
+        Export to Google Sheet
+      </button>
+      <button id="recommendBtn" class="btn btn-secondary">
+        <span class="btn-icon">→</span>
+        Get Recommendations
+      </button>
     </div>
-    <p class="hint" id="hint">Click Export before closing to backup to Sheet</p>
-    <section class="recommendations">
-      <h2>Recommendations</h2>
-      <button id="refreshRec">Refresh</button>
-      <div id="recList" class="rec-list"></div>
-    </section>
-    <button id="options" class="link">Options</button>
+
+    <label class="checkbox-wrap">
+      <input type="checkbox" id="contractOnly" />
+      <span class="checkbox-label">Contract only</span>
+    </label>
+
+    <footer class="footer">
+      <a href="#" id="settingsLink">Settings</a>
+    </footer>
   </div>
-  <script src="../utils/jobHash.js"></script>
-  <script src="../utils/storage.js"></script>
-  <script src="../utils/sheet.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

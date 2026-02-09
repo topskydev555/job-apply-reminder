@@ -1,41 +1,33 @@
-# Job Application Tracker
+# Job Apply Tracker
 
-Chrome extension that detects job listings, extracts identifiers, compares against your applied jobs, and notifies on duplicates. Integrates with Google Sheets for import/export.
+Chrome extension to track job applications and sync with Google Sheets.
 
 ## Setup
 
-### 1. Google Sheet
+1. Open Chrome and go to `chrome://extensions`
+2. Enable "Developer mode"
+3. Click "Load unpacked" and select this folder
+4. Go to extension Options and set your Google Script API URLs
 
-1. Create a Google Sheet.
-2. Add headers in row 1: `jobUrl`, `company`, `jobTitle`, `location`, `platform`, `appliedAt`
-3. Extensions → Apps Script.
-4. Replace the default code with `google-apps-script/Code.gs`.
-5. Save, then Deploy → New deployment → Web app.
-6. Execute as: **Me**, Who has access: **Anyone**.
-7. Copy the deployment URL.
+## Google Apps Script
 
-### 2. Extension
+Deploy the sample in `google-script-sample/Code.gs` as a Web App:
 
-1. Open `chrome://extensions`
-2. Enable Developer mode, click Load unpacked.
-3. Select this project folder.
-4. Click the extension icon → Options.
-5. Paste **My Sheet URL** (your applied jobs).
-6. Paste **Other Sheet URLs** (one per line) – recruiter lists, shared job boards, etc.
+1. Create a new Google Sheet
+2. Extensions → Apps Script
+3. Paste the code and deploy as Web app (Anyone can access)
+4. Copy the exec URL to Settings → My Google Script API URL
 
-### 3. Flow
+**API contract:**
+- `GET ?action=read` → returns JSON array of jobs
+- `POST` with `{action:'write', jobs:[...]}` → writes jobs to sheet
 
-- **Import**: Extension startup and "Import from Sheet" load jobs from your sheet into local storage.
-- **Use**: On job pages, the extension checks for duplicates and shows "Mark as Applied" or a duplicate warning.
-- **Export**: Before closing the browser, click "Export to Sheet" to upload local jobs to your sheet.
-- **Recommendations**: Compares your local storage with Other Sheets and lists job URLs you haven't applied to yet.
+Job object: `{url, title, appliedAt, jobType}` where `jobType` is `contract` or `permanent`.
 
-## Supported Sites
+## Usage
 
-Works on any job platform. Uses JSON-LD (JobPosting schema), meta tags, and common DOM patterns to extract job data. Examples: LinkedIn, Indeed, Glassdoor, Greenhouse, Lever, Gem, Workable, Ashby, etc.
-
-## Permissions
-
-- `storage`: Save applied jobs locally.
-- `activeTab`, `scripting`: Run on job pages.
-- `host_permissions`: Access job sites and Google Sheets.
+- **Save Job**: Click the floating button on any job page
+- **Contract only**: Check before saving to tag jobs as contract
+- **Import**: Load jobs from your Google Sheet
+- **Export**: Save jobs to Google Sheet (do before ending session)
+- **Get Recommendations**: Fetch from others sheet, filtered by unapplied and contract-only if checked

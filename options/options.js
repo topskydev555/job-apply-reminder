@@ -1,23 +1,22 @@
-const sheetUrlInput = document.getElementById('sheetUrl');
-const otherSheetsInput = document.getElementById('otherSheets');
-const saveBtn = document.getElementById('save');
-const savedEl = document.getElementById('saved');
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwHkUtiQJ-SqpfmJ6zXNWGtnBwrTghuLs0-7m_BUKwQ3GrjjOZeo96m_rE4AKNVzilp/exec';
 
 async function load() {
-  const data = await chrome.storage.local.get(['sheetUrl', 'otherSheetUrls']);
-  sheetUrlInput.value = data.sheetUrl || '';
-  otherSheetsInput.value = Array.isArray(data.otherSheetUrls) ? data.otherSheetUrls.join('\n') : '';
+  const { myApiUrl, othersUrl } = await chrome.storage.sync.get(['myApiUrl', 'othersUrl']);
+  document.getElementById('myApiUrl').value = myApiUrl || DEFAULT_API_URL;
+  document.getElementById('othersUrl').value = othersUrl || '';
 }
 
-function save() {
-  const myUrl = sheetUrlInput.value.trim();
-  const otherText = otherSheetsInput.value.trim();
-  const otherUrls = otherText ? otherText.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : [];
-  chrome.storage.local.set({ sheetUrl: myUrl, otherSheetUrls: otherUrls }, () => {
-    savedEl.style.display = 'block';
-    setTimeout(() => { savedEl.style.display = 'none'; }, 2000);
+document.getElementById('saveBtn').addEventListener('click', async () => {
+  const myApiUrl = document.getElementById('myApiUrl').value.trim();
+  const othersUrl = document.getElementById('othersUrl').value.trim();
+  await chrome.storage.sync.set({
+    myApiUrl: myApiUrl || DEFAULT_API_URL,
+    othersUrl: othersUrl || ''
   });
-}
+  document.getElementById('saveBtn').textContent = 'Saved';
+  setTimeout(() => {
+    document.getElementById('saveBtn').textContent = 'Save';
+  }, 1500);
+});
 
 load();
-saveBtn.addEventListener('click', save);
